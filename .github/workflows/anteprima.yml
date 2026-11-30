@@ -25,6 +25,11 @@ jobs:
           node-version: 22
 
       - name: Costruisci il sito
+        # Anteprime senza Google Analytics (nessun dato di test nella proprietà GA4) e con l'oggetto delle email marcato "[TEST ANTEPRIMA]".
+        # Un branch che termina con "-b" costruisce la variante B della landing di valutazione.
+        env:
+          ANTEPRIMA_SENZA_GA: '1'
+          LANDING_VARIANTE: ${{ endsWith(github.ref_name, '-b') && 'B' || 'A' }}
         run: node src/build.mjs
 
       - name: Pubblica l'anteprima su Cloudflare Pages

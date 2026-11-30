@@ -44,6 +44,7 @@ const ARTICOLI = leggiArticoli();
 const MAX_VENDUTI = 20;
 const VENDUTI = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data/venduti.json'), 'utf8')).immobili.filter((v) => v.stato === 'venduto' || v.stato === 'affittato').sort((a, b) => String(b.data || '').localeCompare(String(a.data || ''))).slice(0, MAX_VENDUTI); } catch { return []; } })();
 const ANTEPRIMA = process.argv.includes('--anteprima');
+const SENZA_GA = process.env.ANTEPRIMA_SENZA_GA === '1'; // anteprime dei branch: niente Google Analytics, oggetto email marcato come test
 
 // ---------- utilità ----------
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -228,18 +229,17 @@ function paginaRicerca() {
 function moduloValutazione({ variante = 'home', id = '' } = {}) {
   const chiave = (SITO.chiaviModuli || {}).vendere || (SITO.chiaviModuli || {}).generale || '';
   if (variante === 'landing') {
-    return `<form class="contatto mini-valutazione lp-modulo" id="${id}" data-form="valutazione" data-successo="Richiesta inviata, grazie! Un consulente Evol Group ti contatterà per approfondire." data-chiave="${esc(chiave)}" method="post" action="https://api.web3forms.com/submit" aria-labelledby="${id}-titolo">
-    <input type="hidden" name="access_key" value="${esc(chiave)}"><input type="hidden" name="subject" value="Richiesta di valutazione – landing Milano (evolgroup.it)"><input type="hidden" name="from_name" value="Sito evolgroup.it"><input type="checkbox" name="botcheck" class="trappola" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <h2 class="lp-modulo-titolo" id="${id}-titolo">Richiedi la valutazione gratuita</h2>
-    <label>Zona dell’immobile<input name="zona" required maxlength="120" placeholder="es. Città Studi, Milano" autocomplete="address-level2"></label>
-    <div class="campi2"><label>Tipologia di immobile<select name="tipologia" required><option value="">Seleziona…</option><option>Appartamento</option><option>Villa</option><option>Ufficio</option><option>Altro</option></select></label>
-    <label>Superficie indicativa (m²)<input name="superficie" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="es. 80" required></label></div>
+    // Tre campi (nome, telefono, indirizzo o zona) + presa visione dell'informativa. data-form="valutazione" resta: da qui partono generate_lead e lead_valutazione.
+    const oggetto = (SENZA_GA ? '[TEST ANTEPRIMA] ' : '') + 'Richiesta di valutazione – landing Milano (evolgroup.it)';
+    return `<form class="contatto mini-valutazione lp-modulo" id="${id}" data-form="valutazione" data-successo="Grazie, richiesta ricevuta! Un consulente Evol Group ti chiamerà al numero indicato per organizzare la valutazione e la consegna del tuo report." data-chiave="${esc(chiave)}" method="post" action="https://api.web3forms.com/submit" aria-labelledby="${id}-titolo">
+    <input type="hidden" name="access_key" value="${esc(chiave)}"><input type="hidden" name="subject" value="${esc(oggetto)}"><input type="hidden" name="from_name" value="Sito evolgroup.it"><input type="checkbox" name="botcheck" class="trappola" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <h2 class="lp-modulo-titolo" id="${id}-titolo">Richiedi il tuo report di valutazione</h2>
     <label>Nome e cognome<input name="nome" required maxlength="100" autocomplete="name"></label>
-    <div class="campi2"><label>Telefono<input name="telefono" type="tel" required autocomplete="tel" inputmode="tel" pattern="[+]?[0-9 ]{6,20}" title="Inserisci un numero di telefono valido, ad esempio 333 123 4567" placeholder="es. 333 123 4567"></label>
-    <label>Email<input name="email" type="email" required autocomplete="email" placeholder="nome@esempio.it"></label></div>
-    <label class="check"><input type="checkbox" required><span>Ho letto l’<a href="${SITO.privacy}" target="_blank" rel="noopener">informativa privacy</a> e acconsento a essere ricontattato per questa richiesta.</span></label>
-    <button class="btn lp-invia">Richiedi la valutazione gratuita</button>
-    <p class="lp-nota">Gratuita e senza impegno. I tuoi dati saranno utilizzati per gestire la richiesta, secondo l’informativa privacy.</p>
+    <label>Telefono<input name="telefono" type="tel" required autocomplete="tel" inputmode="tel" pattern="[+]?[0-9 ]{6,20}" title="Inserisci un numero di telefono valido, ad esempio 333 123 4567" placeholder="es. 333 123 4567"></label>
+    <label>Indirizzo o zona dell’immobile<input name="zona" required maxlength="160" placeholder="es. via Padova, oppure Città Studi" autocomplete="street-address"></label>
+    <label class="check"><input type="checkbox" required><span>Ho letto l’<a href="${SITO.privacy}" target="_blank" rel="noopener">informativa privacy</a> e chiedo di essere ricontattato per questa richiesta.</span></label>
+    <button class="btn lp-invia">Richiedi il report gratuito</button>
+    <p class="lp-nota">Un consulente Evol Group ti contatterà per conoscere l’immobile e organizzare la valutazione. Nessun costo, nessun impegno.</p>
     <p class="form-esito" role="status" aria-live="polite" hidden></p>
   </form>`;
   }
@@ -477,87 +477,203 @@ function paginaInArrivo(titolo, url) {
 <p><a class="btn" href="${SITO.dominio}/${url}">Vedi la versione attuale</a></p></section>`;
 }
 
-// ---------- landing per le campagne: /valutazione-immobiliare-milano/ ----------
+// ---------- landing per le campagne: /valutazione-immobiliare-milano/ (V2) ----------
 // Pagina per Google Ads: navigazione ridotta, un solo modulo, noindex e fuori dalla sitemap finché serve solo alle campagne.
+// Due varianti della prima schermata, scelte con LANDING_VARIANTE (A predefinita):
+//   A = modulo subito dopo l'apertura; B = anteprima compatta del report nell'apertura, modulo subito sotto.
+const LP_VARIANTE = (process.env.LANDING_VARIANTE || 'A').toUpperCase() === 'B' ? 'B' : 'A';
+const LP_SEGNAPOSTO = (t) => `<span class="lp-segnaposto">[Segnaposto: ${t}]</span>`;
 const LP_ICONE = {
-  mercato: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  report: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>',
   consulente: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
-  strategia: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l1.5-2h5L16 6"/></svg>',
+  libero: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+  tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
 };
+// Report dimostrativo: disegno originale, senza dati reali né contenuti di terzi.
+function lpPaginaReport(tipo, piccola) {
+  const w = 220, h = 300;
+  const riga = (x, y, l, o = 1) => `<rect x="${x}" y="${y}" width="${l}" height="7" rx="3.5" fill="#d9dee3" opacity="${o}"/>`;
+  const testa = (titolo) => `<rect width="${w}" height="${h}" rx="6" fill="#fff"/><rect width="${w}" height="54" rx="6" fill="#10161c"/><rect y="40" width="${w}" height="14" fill="#10161c"/>
+    <text x="16" y="24" font-family="Raleway,sans-serif" font-size="10" font-weight="700" fill="#02bdde" letter-spacing="1.2">EVOL GROUP</text>
+    <text x="16" y="42" font-family="Source Serif 4,Georgia,serif" font-size="13" font-weight="600" fill="#fff">${titolo}</text>`;
+  let corpo = '';
+  if (tipo === 'copertina') {
+    corpo = `${testa('Report di valutazione')}
+    <text x="16" y="80" font-family="Raleway,sans-serif" font-size="9" fill="#5d6670">Immobile</text>${riga(16, 86, 150)}${riga(16, 100, 110)}
+    <text x="16" y="130" font-family="Raleway,sans-serif" font-size="9" fill="#5d6670">Contenuti</text>
+    ${['Il tuo immobile', 'Il mercato della zona', 'Immobili in vendita', 'Quotazioni OMI', 'Domanda degli acquirenti', 'Valore e prossimi passi'].map((t, i) => `<circle cx="20" cy="${147 + i * 18}" r="3" fill="#02bdde"/><text x="30" y="${150 + i * 18}" font-family="Raleway,sans-serif" font-size="9" fill="#141414">${t}</text>`).join('')}`;
+  } else if (tipo === 'mercato') {
+    corpo = `${testa('Il mercato della zona')}
+    <text x="16" y="80" font-family="Raleway,sans-serif" font-size="9" fill="#5d6670">Immobili simili in vendita</text>
+    ${[70, 112, 92, 138, 104, 80].map((l, i) => `<rect x="16" y="${92 + i * 16}" width="${l}" height="9" rx="2" fill="${i === 3 ? '#02bdde' : '#c9d3da'}"/>`).join('')}
+    <text x="16" y="208" font-family="Raleway,sans-serif" font-size="9" fill="#5d6670">Domanda degli acquirenti</text>${riga(16, 216, 170)}${riga(16, 230, 140)}${riga(16, 244, 156)}${riga(16, 258, 96)}`;
+  } else {
+    corpo = `${testa('Valore e prossimi passi')}
+    <text x="16" y="80" font-family="Raleway,sans-serif" font-size="9" fill="#5d6670">Valore di mercato stimato</text>
+    <rect x="16" y="90" width="188" height="16" rx="8" fill="#e6f8fb"/><rect x="62" y="90" width="96" height="16" rx="8" fill="#02bdde"/>
+    <text x="62" y="122" font-family="Raleway,sans-serif" font-size="9" fill="#141414">€ ··· </text><text x="158" y="122" text-anchor="end" font-family="Raleway,sans-serif" font-size="9" fill="#141414">€ ···</text>
+    <text x="16" y="150" font-family="Raleway,sans-serif" font-size="9" fill="#5d6670">Punti di forza</text>${riga(16, 158, 150)}${riga(16, 172, 120)}
+    <text x="16" y="202" font-family="Raleway,sans-serif" font-size="9" fill="#5d6670">Aspetti da curare</text>${riga(16, 210, 140)}${riga(16, 224, 100)}
+    <text x="16" y="254" font-family="Raleway,sans-serif" font-size="9" fill="#5d6670">Prossimi passi</text>${riga(16, 262, 160)}${riga(16, 276, 120)}`;
+  }
+  return `<svg class="lp-foglio${piccola ? ' lp-foglio-piccolo' : ''}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Esempio dimostrativo di una pagina del report: ${tipo === 'copertina' ? 'copertina e indice' : tipo === 'mercato' ? 'analisi del mercato della zona' : 'valore stimato e prossimi passi'}">${corpo}
+    <rect x="${w - 112}" y="${h - 24}" width="104" height="16" rx="3" fill="#fff4d6"/><text x="${w - 60}" y="${h - 13}" text-anchor="middle" font-family="Raleway,sans-serif" font-size="8" font-weight="700" fill="#7a5b00">ESEMPIO DIMOSTRATIVO</text></svg>`;
+}
 function intestazioneLanding() {
   return `<header class="site-header lp-header"><div class="wrap nav-wrap">
   <a href="${link('')}" class="logo"><img src="${up(SITO.logoChiaro)}" alt="${SITO.nome} – torna alla home" width="126" height="52"></a>
+  <a class="lp-chiama" href="tel:${tel((SITO.telefoni || [])[0] || SITO.cellulare)}">${LP_ICONE.tel}<span>Chiama</span></a>
 </div></header>`;
 }
 function piedeLanding() {
   return `<footer class="site-footer lp-footer"><div class="wrap lp-footer-riga">
   <p><strong>${esc(SITO.ragioneSociale)}</strong> · ${esc(SITO.indirizzo)} · P. IVA ${SITO.piva}</p>
-  <p><a href="mailto:${SITO.email}">${SITO.email}</a> · <a href="tel:${tel(SITO.cellulare)}">${SITO.cellulare}</a> · <a href="${SITO.privacy}" rel="noopener">Privacy policy</a> · <a href="${SITO.cookie}" rel="noopener">Cookie policy</a></p>
+  <p><a href="mailto:${SITO.email}">${SITO.email}</a> · <a href="tel:${tel((SITO.telefoni || [])[0] || SITO.cellulare)}">${(SITO.telefoni || [])[0] || SITO.cellulare}</a> · <a href="${SITO.privacy}" rel="noopener">Privacy policy</a> · <a href="${SITO.cookie}" rel="noopener">Cookie policy</a></p>
 </div></footer>`;
 }
 const LP_FOTO_TEAM = { 'Pietro Torcia': 'landing/pietro-320.webp', 'Vittorio Maviglia': 'landing/vittorio-320.webp', 'Daniele Orsini': 'landing/daniele-320.webp' };
+const LP_FATTORI = [
+  ['Posizione e micro-zona', 'Non conta solo il quartiere: contano la via, i servizi, i trasporti e il contesto immediato.'],
+  ['Superficie e distribuzione', 'I metri quadri, ma anche come sono organizzati gli spazi e quanto sono sfruttabili.'],
+  ['Piano, esposizione e luminosità', 'Incidono sulla qualità della vita in casa e su come gli acquirenti percepiscono l’immobile.'],
+  ['Stato e impianti', 'Condizioni generali, eventuali ristrutturazioni, impianti e serramenti.'],
+  ['Efficienza energetica', 'La classe energetica e i costi di gestione che un acquirente dovrà sostenere.'],
+  ['Dotazioni', 'Ascensore, balconi, terrazzo, cantina, box o posto auto.'],
+  ['Condominio e spese', 'Stato dell’edificio, spese ordinarie ed eventuali lavori già deliberati.'],
+  ['Documenti', 'Nella valutazione facciamo un’analisi documentale preliminare dei documenti disponibili. La verifica tecnica della conformità urbanistica e catastale è un’attività diversa, che spetta a un tecnico abilitato.'],
+  ['Il mercato del momento', 'Quanti immobili simili sono in vendita, a quali condizioni, e cosa cercano oggi gli acquirenti.'],
+];
 const LP_FAQ = [
-  ['La valutazione è davvero gratuita?', 'Sì. La richiesta di valutazione non comporta costi né obblighi di affidare un incarico di vendita.'],
-  ['Devo necessariamente vendere casa dopo la valutazione?', 'No. La valutazione ti aiuta a conoscere il valore dell’immobile e a decidere con maggiore consapevolezza.'],
-  ['Come viene determinato il valore dell’immobile?', 'Attraverso l’analisi delle caratteristiche della proprietà, della posizione e delle condizioni del mercato immobiliare di riferimento.'],
-  ['Operate anche fuori Milano?', 'Sì, Evol Group opera anche nella Città Metropolitana di Milano. La possibilità di effettuare una valutazione viene verificata in base alla zona dell’immobile.'],
+  ['Il report è davvero gratuito?', 'Sì. La valutazione e il report sono gratuiti, anche se poi decidi di non vendere o di non affidarci l’incarico.'],
+  ['Devo aver già deciso di vendere?', 'No. Molti proprietari vogliono semplicemente conoscere il valore della propria casa: è già un buon motivo per richiedere il report.'],
+  ['Chi mi contatterà?', `Un consulente Evol Group, al numero che indichi, per conoscere l’immobile e organizzare la valutazione. ${LP_SEGNAPOSTO('tempi di ricontatto da confermare')}`],
+  ['Serve un sopralluogo?', LP_SEGNAPOSTO('risposta da confermare dal titolare')],
+  ['In quanto tempo ricevo il report?', LP_SEGNAPOSTO('tempi di consegna da confermare dal titolare')],
+  ['Quali documenti devo preparare?', 'Nessuno per inviare la richiesta. Se li hai, il consulente ti indicherà quali documenti possono essere utili per l’analisi preliminare.'],
+  ['È una perizia?', 'No. È una valutazione di mercato preparata da un consulente immobiliare. Quando serve una perizia giurata, o una verifica tecnica di conformità, occorre un tecnico abilitato.'],
+  ['In quali zone operate?', 'A Milano e nella Città Metropolitana. La possibilità di effettuare la valutazione viene verificata in base alla zona dell’immobile.'],
+  ['Come usate i miei dati?', 'Solo per gestire la tua richiesta di valutazione, come descritto nell’informativa privacy. Non li usiamo per newsletter o pubblicità.'],
 ];
 function paginaValutazioneMilano() {
   const F = SITO.fiducia || {};
-  const google = F.googleVoto ? `<a class="lp-google" href="${F.googleUrl}" target="_blank" rel="noopener"><span class="stelle" aria-hidden="true">★★★★★</span> <strong>${F.googleVoto}</strong> su Google · ${F.googleRecensioni} recensioni</a>` : '';
-  const vantaggi = [
-    ['mercato', 'Una valutazione basata sul mercato reale', 'Analizziamo caratteristiche dell’immobile, posizione, domanda locale e dati di mercato per individuare un valore di vendita ragionato.'],
-    ['consulente', 'Un consulente immobiliare dedicato', 'Un professionista ti accompagna nella valutazione e ti aiuta a comprendere le opportunità e le criticità della vendita.'],
-    ['strategia', 'Una strategia per valorizzare il tuo immobile', 'Fotografie professionali, presentazione curata e strumenti di promozione per proporre l’immobile al mercato in modo efficace.'],
-  ];
-  const passi = [
-    ['Invia la richiesta', 'Compila il modulo con le informazioni principali del tuo immobile.'],
-    ['Parla con un consulente', 'Un professionista Evol Group ti contatterà per approfondire le caratteristiche dell’immobile e concordare gli eventuali passaggi successivi.'],
-    ['Ricevi una valutazione professionale', 'Attraverso l’analisi del mercato e delle caratteristiche della proprietà, potrai conoscere una stima ragionata del suo valore.'],
-  ];
-  return `<section class="lp-hero"><div class="wrap lp-hero-griglia">
+  const telPrincipale = (SITO.telefoni || [])[0] || SITO.cellulare;
+  const stelle = F.googleVoto ? `<a class="lp-google" href="${F.googleUrl}" target="_blank" rel="noopener"><span class="stelle" aria-hidden="true">★★★★★</span> <strong>${F.googleVoto}</strong> su Google · ${F.googleRecensioni} recensioni</a>` : '';
+  const punti = `<ul class="lp-punti">
+      <li>${LP_ICONE.report}<span><strong>Report personalizzato</strong> e gratuito</span></li>
+      <li>${LP_ICONE.consulente}<span>Preparato e spiegato da <strong>un consulente</strong>, non da un calcolo automatico</span></li>
+      <li>${LP_ICONE.libero}<span><strong>Nessun obbligo</strong> di affidarci la vendita</span></li>
+    </ul>`;
+  const apertura = LP_VARIANTE === 'B'
+    ? `<section class="lp-hero lp-hero-b"><div class="wrap lp-hero-griglia">
   <div class="lp-hero-testo">
-    <p class="occhiello">Valutazione immobiliare a Milano</p>
-    <h1>Vuoi vendere casa a Milano? Parti dal giusto valore.</h1>
-    <p class="lp-sottotitolo">Scopri il valore di mercato del tuo immobile con una valutazione professionale, gratuita e senza impegno. Un consulente Evol Group ti aiuterà a capire come valorizzare la tua proprietà e affrontare la vendita con maggiore consapevolezza.</p>
-    ${google}
+    <p class="occhiello">Valutazione immobiliare a Milano · Gratuita</p>
+    <h1>Scopri cosa racconta il mercato sulla tua casa</h1>
+    <div class="lp-hero-report" aria-hidden="false">${lpPaginaReport('copertina', true)}${lpPaginaReport('valore', true)}</div>
+    <p class="lp-sottotitolo">Ricevi gratuitamente un <strong>report di valutazione personalizzato</strong>, preparato da un consulente Evol Group e spiegato di persona. Anche se non hai ancora deciso se vendere.</p>
+    ${punti}
+    <a class="btn lp-btn-hero" href="#richiesta">Richiedi il tuo report</a>
+    ${stelle}
   </div>
   ${moduloValutazione({ variante: 'landing', id: 'richiesta' })}
-</div></section>
-<section class="wrap lp-sezione" aria-labelledby="lp-perche"><h2 id="lp-perche">Perché scegliere Evol Group</h2>
-  <div class="lp-vantaggi">${vantaggi.map(([ic, t, d]) => `<div class="lp-vantaggio"><span class="lp-icona">${LP_ICONE[ic]}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+</div></section>`
+    : `<section class="lp-hero"><div class="wrap lp-hero-griglia">
+  <div class="lp-hero-testo">
+    <p class="occhiello">Valutazione immobiliare a Milano · Gratuita</p>
+    <h1>Scopri cosa racconta il mercato sulla tua casa</h1>
+    <p class="lp-sottotitolo">Ricevi gratuitamente un <strong>report di valutazione personalizzato</strong>, preparato da un consulente Evol Group e spiegato di persona. Anche se non hai ancora deciso se vendere.</p>
+    ${punti}
+    ${stelle}
+  </div>
+  ${moduloValutazione({ variante: 'landing', id: 'richiesta' })}
+</div></section>`;
+  const contenuti = ['Il valore di mercato stimato del tuo immobile, con le motivazioni', 'Il confronto con gli immobili simili oggi in vendita nella zona', 'Le informazioni disponibili sulle compravendite avvenute', 'Le quotazioni OMI della zona, come uno dei riferimenti', 'Cosa cercano oggi gli acquirenti e con quali budget', 'I punti di forza dell’immobile e gli aspetti da curare', 'Le prime indicazioni emerse dall’analisi documentale preliminare'];
+  const motivi = [
+    ['Stai pensando di vendere, ora o in futuro', 'Parti da un valore realistico e capisci con quali tempi e in quali condizioni potresti vendere.'],
+    ['Vuoi cambiare casa', 'Ragioni su vendita e acquisto insieme: tempistiche, caparre e aspetti legati al mutuo.'],
+    ['Stai gestendo un’eredità o una divisione', 'Hai un riferimento di mercato per orientare le decisioni. La valutazione non sostituisce una perizia giurata, quando questa è richiesta.'],
+    ['Vuoi conoscere il valore del tuo patrimonio', 'Sai quanto vale oggi la tua casa e quali fattori ne influenzano il prezzo.'],
+  ];
+  const fasi = [
+    ['Ascolto e consulenza', 'Partiamo dalle tue esigenze e dai tuoi progetti. Valutiamo con te le possibili operazioni e, se servono, pianifichiamo le fasi di vendita e acquisto: tempistiche, caparre e aspetti legati al mutuo.'],
+    ['Analisi', 'Facciamo un’analisi documentale preliminare, nei limiti delle competenze del consulente. Esaminiamo le quotazioni OMI, gli immobili oggi in vendita, le informazioni disponibili sulle compravendite e la domanda: caratteristiche ricercate e budget degli acquirenti.'],
+    ['Confronto ed elaborazione', 'Confrontiamo i dati con la nostra esperienza diretta e con le compravendite che abbiamo gestito, e prepariamo il tuo report personalizzato.'],
+    ['Presentazione', 'Ti presentiamo il report e ti spieghiamo i risultati, rispondendo alle tue domande.'],
+  ];
+  return `${apertura}
+<section class="wrap lp-sezione lp-report" aria-labelledby="lp-report-t">
+  <div class="lp-report-testo">
+    <p class="occhiello">Cosa ricevi</p>
+    <h2 id="lp-report-t">Il tuo report di valutazione personalizzato</h2>
+    <p>Non un numero generato da un algoritmo, ma un documento preparato sul tuo immobile, che ti consegniamo e spieghiamo di persona. È gratuito, anche se poi decidi di non vendere o di non affidarci l’incarico.</p>
+    <ul class="lp-elenco">${contenuti.map((c) => `<li>${c}</li>`).join('')}</ul>
+    <a class="btn" href="#richiesta">Richiedi il report gratuito</a>
+  </div>
+  <figure class="lp-galleria"><div class="lp-fogli" tabindex="0" aria-label="Pagine di esempio del report, scorrevoli">${lpPaginaReport('copertina')}${lpPaginaReport('mercato')}${lpPaginaReport('valore')}</div>
+    <figcaption>Esempio dimostrativo. I contenuti del tuo report dipendono dal tuo immobile.</figcaption></figure>
 </section>
-<section class="fascia" aria-labelledby="lp-come"><div class="wrap"><h2 id="lp-come">Come funziona la valutazione</h2>
-  <ol class="lp-passi">${passi.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
+<section class="fascia" aria-labelledby="lp-motivi"><div class="wrap">
+  <h2 id="lp-motivi">Conoscere il valore significa conoscere le tue possibilità</h2>
+  <div class="lp-motivi">${motivi.map(([t, d]) => `<div class="lp-motivo"><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
 </div></section>
-<section class="fiducia" aria-label="Fiducia e reputazione"><div class="wrap fiducia-griglia">
-  ${F.googleVoto ? `<a class="fiducia-voce" href="${F.googleUrl}" target="_blank" rel="noopener"><strong>${F.googleVoto} <span class="stelle" aria-hidden="true">★★★★★</span></strong><span>${F.googleRecensioni} recensioni su Google</span><em>Leggi le recensioni →</em></a>` : ''}
-  ${F.vendutiAffittati ? `<div class="fiducia-voce"><strong>${F.vendutiAffittati}</strong><span>immobili venduti o affittati</span></div>` : ''}
-  <div class="fiducia-voce"><strong>Milano</strong><span>ufficio in ${esc(SITO.indirizzo.replace(/,\s*\d{5}.*$/, ''))}</span></div>
-  ${F.fimaa ? `<div class="fiducia-voce"><strong>FIMAA</strong><span>agenzia associata alla Federazione Italiana Mediatori Agenti d’Affari</span></div>` : ''}
+<section class="wrap lp-sezione lp-stretta" aria-labelledby="lp-fattori">
+  <h2 id="lp-fattori">Perché due case nella stessa via possono avere valori diversi?</h2>
+  <p class="lp-intro">Il valore dipende da molti fattori, che una media di zona non può cogliere. Sono quelli che analizziamo per la tua casa.</p>
+  ${LP_FATTORI.map(([t, d]) => `<details class="lp-faq lp-fattore"><summary>${t}</summary><p>${d}</p></details>`).join('')}
+</section>
+<section class="fascia" aria-labelledby="lp-metodo"><div class="wrap">
+  <h2 id="lp-metodo">Come arriviamo a determinare il valore della tua casa</h2>
+  <ol class="lp-passi">${fasi.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
+  <p class="lp-centro"><a class="btn" href="#richiesta">Richiedi il report gratuito</a></p>
+</div></section>
+<section class="wrap lp-sezione lp-stretta" aria-labelledby="lp-mq">
+  <h2 id="lp-mq">Perché un prezzo al metro quadro non basta</h2>
+  <div class="lp-confronto">
+    <div><h3>Una media al metro quadro</h3><p>È un utile punto di partenza: descrive l’andamento di una zona e aiuta a orientarsi. Le stime automatiche online si basano soprattutto su dati generali e su quanto inserisce chi le usa.</p></div>
+    <div class="lp-confronto-evol"><h3>La valutazione Evol Group</h3><p>Parte anche dalle medie e dalle quotazioni OMI, ma le confronta con le caratteristiche reali della tua casa, con gli immobili oggi in vendita, con la domanda degli acquirenti e con la nostra esperienza diretta. E te la spieghiamo di persona.</p></div>
+  </div>
+</section>
+<section class="fiducia" aria-labelledby="lp-recensioni"><div class="wrap">
+  <h2 id="lp-recensioni" class="lp-fiducia-titolo">Cosa dicono di noi su Google</h2>
+  <div class="fiducia-griglia">
+    ${F.googleVoto ? `<a class="fiducia-voce" href="${F.googleUrl}" target="_blank" rel="noopener"><strong>${F.googleVoto} <span class="stelle" aria-hidden="true">★★★★★</span></strong><span>${F.googleRecensioni} recensioni su Google</span><em>Leggi le recensioni →</em></a>` : ''}
+    <div class="fiducia-voce"><strong>${LP_SEGNAPOSTO('dato')}</strong><span>immobili venduti o affittati – dato e fonte da confermare</span></div>
+    ${F.fimaa ? `<div class="fiducia-voce"><strong>FIMAA</strong><span>agenzia associata alla Federazione Italiana Mediatori Agenti d’Affari</span></div>` : ''}
+  </div>
+  <div class="lp-recensioni">${[1, 2, 3].map((n) => `<blockquote class="lp-recensione"><p class="stelle" aria-hidden="true">★★★★★</p><p>${LP_SEGNAPOSTO(`recensione Google reale n. ${n}: testo integrale`)}</p><footer>${LP_SEGNAPOSTO('nome come appare su Google e data')}</footer></blockquote>`).join('')}</div>
 </div></section>
 <section class="wrap lp-sezione lp-team" aria-labelledby="lp-chi"><div>
-  <h2 id="lp-chi">Consulenti immobiliari, non solo intermediari</h2>
-  <p>${esc(SITO.chiSiamo)}</p></div>
-  <div class="team">${SITO.team.map((t) => `<figure><img src="${up(LP_FOTO_TEAM[t.nome] || t.foto)}" alt="${esc(t.nome)}" width="320" height="320" loading="lazy" decoding="async"><figcaption>${esc(t.nome)}</figcaption></figure>`).join('')}</div>
+  <h2 id="lp-chi">Conosci i professionisti che valuteranno la tua casa</h2>
+  <p>Evol Group nasce da tre consulenti immobiliari con esperienza pluriennale, che hanno scelto di lavorare su professionalità, rispetto, sincerità e fiducia. Ti riceviamo nel nostro ufficio in ${esc(SITO.indirizzo)}.</p>
+  <div class="lp-sede">${LP_SEGNAPOSTO('foto dell’ufficio')}</div></div>
+  <div class="team">${SITO.team.map((t) => `<figure><img src="${up(LP_FOTO_TEAM[t.nome] || t.foto)}" alt="${esc(t.nome)}" width="320" height="320" loading="lazy" decoding="async"><figcaption>${esc(t.nome)}<span>${LP_SEGNAPOSTO('ruolo')}</span></figcaption></figure>`).join('')}</div>
 </section>
 <section class="fascia" aria-labelledby="lp-faq"><div class="wrap lp-stretta"><h2 id="lp-faq">Domande frequenti</h2>
   ${LP_FAQ.map(([d, r]) => `<details class="lp-faq"><summary>${d}</summary><p>${r}</p></details>`).join('')}
 </div></section>
-<section class="cta lp-cta"><div class="wrap lp-stretta"><h2>Conoscere il valore della tua casa è il primo passo per venderla bene.</h2>
-  <p>Richiedi una valutazione professionale e confrontati con un consulente Evol Group.</p>
-  <a class="btn" href="#richiesta">Richiedi la tua valutazione</a></div></section>
-<script>/* solo landing: i link al modulo lo portano sempre in vista e mettono il cursore nel primo campo (anche da tastiera) */
-document.addEventListener('click', function (e) {
-  var a = e.target.closest && e.target.closest('a[href="#richiesta"]'); if (!a) return;
+<section class="cta lp-cta"><div class="wrap lp-stretta"><h2>Scopri quanto vale la tua casa, con chi conosce il mercato di Milano</h2>
+  <p>Richiedi il tuo report di valutazione personalizzato: è gratuito e senza impegno.</p>
+  <p class="lp-cta-azioni"><a class="btn" href="#richiesta">Richiedi il report gratuito</a> <a class="btn btn-chiaro" href="tel:${tel(telPrincipale)}">Chiama ${esc(telPrincipale)}</a></p></div></section>
+<div class="lp-barra" hidden><a class="btn" href="#richiesta">Richiedi il report</a><a class="lp-barra-tel" href="tel:${tel(telPrincipale)}">${LP_ICONE.tel}<span>Chiama</span></a></div>
+<script>/* solo landing: i link al modulo lo portano in vista e mettono il cursore nel primo campo; barra fissa su smartphone */
+(function () {
   var m = document.getElementById('richiesta'); if (!m) return;
-  e.preventDefault();
   var lento = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  m.scrollIntoView({ behavior: lento ? 'smooth' : 'auto', block: 'start' });
-  if (history.replaceState) history.replaceState(null, '', '#richiesta');
-  var primo = m.querySelector('input:not([type=hidden]):not(.trappola), select');
-  if (primo) setTimeout(function () { primo.focus({ preventScroll: true }); }, lento ? 600 : 0);
-});</script>`;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#richiesta"]'); if (!a) return;
+    e.preventDefault();
+    m.scrollIntoView({ behavior: lento ? 'smooth' : 'auto', block: 'start' });
+    if (history.replaceState) history.replaceState(null, '', '#richiesta');
+    var primo = m.querySelector('input:not([type=hidden]):not(.trappola)');
+    if (primo) setTimeout(function () { primo.focus({ preventScroll: true }); }, lento ? 600 : 0);
+  });
+  var barra = document.querySelector('.lp-barra'); if (!barra || !('IntersectionObserver' in window)) return;
+  var moduloVisibile = true, scorso = false;
+  function bannerAperto() { var b = document.getElementById('iubenda-cs-banner'); return !!(b && b.offsetHeight && getComputedStyle(b).display !== 'none'); }
+  function aggiorna() { barra.hidden = moduloVisibile || !scorso || bannerAperto(); }
+  new IntersectionObserver(function (v) { moduloVisibile = v[0].isIntersecting; aggiorna(); }, { threshold: 0.15 }).observe(m);
+  window.addEventListener('scroll', function () { var s = window.scrollY > 400; if (s !== scorso) { scorso = s; aggiorna(); } }, { passive: true });
+  setInterval(aggiorna, 1500);
+})();</script>`;
 }
 
 // ---------- elenco pagine ----------
@@ -612,7 +728,7 @@ gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personali
 gtag('set','ads_data_redaction',true);gtag('set','url_passthrough',true);</script>` : ''}
 ${SITO.iubendaWidget && !ANTEPRIMA ? `<script>var _iub=window._iub=window._iub||[];if(/\.pages\.dev$/.test(location.hostname))_iub.csConfiguration=Object.assign(_iub.csConfiguration||{},{localConsentDomain:location.hostname,localConsentDomainExact:true});</script>
 <script src="${SITO.iubendaWidget}"></script>` : ''}
-${SITO.googleAnalytics && !ANTEPRIMA ? `<script type="text/plain" class="_iub_cs_activate" data-iub-purposes="4" async data-suppressedsrc="https://www.googletagmanager.com/gtag/js?id=${SITO.googleAnalytics}"></script>
+${SITO.googleAnalytics && !ANTEPRIMA && !SENZA_GA ? `<script type="text/plain" class="_iub_cs_activate" data-iub-purposes="4" async data-suppressedsrc="https://www.googletagmanager.com/gtag/js?id=${SITO.googleAnalytics}"></script>
 <script type="text/plain" class="_iub_cs_activate" data-iub-purposes="4">gtag('js',new Date());gtag('config','${SITO.googleAnalytics}');</script>` : ''}
 <title>${esc(titolo)}</title><meta name="description" content="${esc(descrizione)}">
 ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<link rel="canonical" href="${canonical}"><link rel="icon" href="${up(SITO.favicon)}">
