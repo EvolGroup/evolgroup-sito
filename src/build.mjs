@@ -150,7 +150,7 @@ function scheda(im) {
 function intestazione(attiva, trasparente) {
   const voci = [['', 'Home'], ['chi-siamo/', 'Chi siamo'], ['servizi/', 'Servizi'], ['immobili/', 'Immobili'], ['blog/', 'Blog'], ['contatti/', 'Contatti']];
   return `<header class="site-header${trasparente ? ' trasparente' : ''}">
-  <div class="topbar"><div class="wrap">Contattaci: <a href="mailto:${SITO.email}">${SITO.email}</a> · <a href="tel:${tel(SITO.telefoni[0])}">${SITO.telefoni[0]}</a> · <a href="tel:${tel(SITO.cellulare)}">${SITO.cellulare}</a></div></div>
+  <div class="topbar"><div class="wrap"><a href="mailto:${SITO.email}">${SITO.email}</a> · <a href="tel:${tel(SITO.telefoni[0])}">${SITO.telefoni[0]}</a> · <a href="tel:${tel(SITO.cellulare)}">${SITO.cellulare}</a></div></div>
   <div class="wrap nav-wrap">
     <a href="${link('')}" class="logo"><img src="${up(SITO.logoChiaro)}" alt="${SITO.nome}" width="180" height="56"></a>
     <button class="menu-btn" aria-label="Apri il menu" onclick="document.body.classList.toggle('menu-aperto')"><span></span><span></span><span></span></button>
