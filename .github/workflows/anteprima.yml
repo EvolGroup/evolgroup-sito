@@ -29,6 +29,7 @@ jobs:
         # Un branch che termina con "-b" costruisce la variante B della landing di valutazione.
         env:
           ANTEPRIMA_SENZA_GA: '1'
+          HOME_FOTO_PROVA: ${{ github.ref_name == 'landing-home-foto' && '1' || '' }}
           LANDING_VARIANTE: ${{ endsWith(github.ref_name, '-b') && 'B' || 'A' }}
         run: node src/build.mjs
 

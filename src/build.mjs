@@ -270,6 +270,12 @@ function paginaHome() {
   <div class="wrap hero-testo"><h1>${esc(SITO.slogan)}</h1><p>${esc(SITO.sottotitolo)}</p>
   <div class="azioni"><a class="btn" href="${link('immobili/')}">Gli immobili</a><a class="btn btn-chiaro" href="#valutazione">Valuta la tua casa</a></div></div>
 </section>
+${process.env.HOME_FOTO_PROVA === '1' ? (() => {
+  const U = (id) => `https://images.unsplash.com/${id}?w=2000&q=80&auto=format`;
+  const F = [['Attuale', SITO.hero], ['1 · Bosco Verticale', U('photo-1662114800275-9a641a2dad03')], ['2 · Palazzo con alberi', U('photo-1669391909547-08df4b0c44b0')], ['3 · Nuovi edifici', U('photo-1616530752945-ff85d9749a74')], ['4 · Condominio', U('photo-1712075348941-de7c55bc5e90')], ['5 · Navigli', U('photo-1561904573-9aa205df909d')], ['6 · Tetti dal Duomo', U('photo-1726481264062-e66a07e797af')], ['7 · Vista dall’alto', U('photo-1712264194642-71f9a5043930')], ['8 · Tram', U('photo-1708510987786-c838f8033db7')], ['9 · Interno luminoso', U('photo-1665249934445-1de680641f50')]];
+  return `<div id="prova-foto" style="position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#fff;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.25);padding:8px;display:flex;gap:6px;overflow-x:auto;font:600 13px Raleway,sans-serif">${F.map(([n, u], i) => `<button type="button" data-u="${u}" style="flex:none;padding:8px 10px;border:1px solid #ccc;border-radius:6px;background:${i ? '#fff' : '#00b4d8'};color:${i ? '#123' : '#fff'};cursor:pointer">${n}</button>`).join('')}</div>
+<script>{const h=document.querySelector('.hero'),g='linear-gradient(90deg,rgba(10,20,30,.78) 0%,rgba(10,20,30,.55) 45%,rgba(10,20,30,.15) 100%)';document.querySelectorAll('#prova-foto button').forEach(b=>b.onclick=()=>{h.style.backgroundImage=g+",url('"+b.dataset.u+"')";document.querySelectorAll('#prova-foto button').forEach(x=>{x.style.background='#fff';x.style.color='#123'});b.style.background='#00b4d8';b.style.color='#fff';h.scrollIntoView({behavior:'smooth'})});}</script>`;
+})() : ''}
 <section class="fascia"><div class="wrap">
   <div class="titolo-sezione"><div><p class="occhiello">Gli immobili</p><h2>In vendita ora</h2></div><a class="link-freccia" href="${link('immobili/')}">Vedi tutti (${IMMOBILI.length}) →</a></div>
   <div class="griglia">${recenti.map(scheda).join('')}</div>
