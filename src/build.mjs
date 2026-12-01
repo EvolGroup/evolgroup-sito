@@ -231,15 +231,16 @@ function moduloValutazione({ variante = 'home', id = '' } = {}) {
   if (variante === 'landing') {
     // Tre campi (nome, telefono, indirizzo o zona) + presa visione dell'informativa. data-form="valutazione" resta: da qui partono generate_lead e lead_valutazione.
     const oggetto = (SENZA_GA ? '[TEST ANTEPRIMA] ' : '') + 'Richiesta di valutazione – landing Milano (evolgroup.it)';
-    return `<form class="contatto mini-valutazione lp-modulo" id="${id}" data-form="valutazione" data-successo="Grazie, richiesta ricevuta! Un consulente Evol Group ti chiamerà al numero indicato per organizzare la valutazione e la consegna del tuo report." data-chiave="${esc(chiave)}" method="post" action="https://api.web3forms.com/submit" aria-labelledby="${id}-titolo">
+    return `<form class="contatto mini-valutazione lp-modulo" id="${id}" data-form="valutazione" data-successo="Grazie, richiesta ricevuta! Un consulente Evol Group ti chiamerà al numero indicato per approfondire le tue esigenze e organizzare la valutazione." data-chiave="${esc(chiave)}" method="post" action="https://api.web3forms.com/submit" aria-labelledby="${id}-titolo">
     <input type="hidden" name="access_key" value="${esc(chiave)}"><input type="hidden" name="subject" value="${esc(oggetto)}"><input type="hidden" name="from_name" value="Sito evolgroup.it"><input type="checkbox" name="botcheck" class="trappola" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <h2 class="lp-modulo-titolo" id="${id}-titolo">Richiedi il tuo report di valutazione</h2>
+    <h2 class="lp-modulo-titolo" id="${id}-titolo">Richiedi la tua valutazione immobiliare</h2>
+    <p class="lp-modulo-intro">Lascia i tuoi recapiti. Un nostro consulente ti contatterà per conoscere le tue esigenze e organizzare la valutazione della tua proprietà.</p>
     <label>Nome e cognome<input name="nome" required maxlength="100" autocomplete="name"></label>
-    <label>Telefono<input name="telefono" type="tel" required autocomplete="tel" inputmode="tel" pattern="[+]?[0-9 ]{6,20}" title="Inserisci un numero di telefono valido, ad esempio 333 123 4567" placeholder="es. 333 123 4567"></label>
-    <label>Indirizzo o zona dell’immobile<input name="zona" required maxlength="160" placeholder="es. via Padova, oppure Città Studi" autocomplete="street-address"></label>
+    <label>Numero di telefono<input name="telefono" type="tel" required autocomplete="tel" inputmode="tel" pattern="[+]?[0-9 ]{6,20}" title="Inserisci un numero di telefono valido, ad esempio 333 123 4567" placeholder="es. 333 123 4567"></label>
+    <label>Zona o indirizzo dell’immobile<input name="zona" required maxlength="160" placeholder="es. via Padova, oppure Città Studi" autocomplete="street-address"></label>
     <label class="check"><input type="checkbox" required><span>Ho letto l’<a href="${SITO.privacy}" target="_blank" rel="noopener">informativa privacy</a> e chiedo di essere ricontattato per questa richiesta.</span></label>
-    <button class="btn lp-invia">Richiedi il report gratuito</button>
-    <p class="lp-nota">Un consulente Evol Group ti contatterà per conoscere l’immobile e organizzare la valutazione. Nessun costo, nessun impegno.</p>
+    <button class="btn lp-invia">Richiedi la valutazione</button>
+    <p class="lp-nota">Il servizio è gratuito e non comporta alcun obbligo di conferimento dell’incarico.</p>
     <p class="form-esito" role="status" aria-live="polite" hidden></p>
   </form>`;
   }
@@ -482,11 +483,11 @@ function paginaInArrivo(titolo, url) {
 // Due varianti della prima schermata, scelte con LANDING_VARIANTE (A predefinita):
 //   A = modulo subito dopo l'apertura; B = anteprima compatta del report nell'apertura, modulo subito sotto.
 const LP_VARIANTE = (process.env.LANDING_VARIANTE || 'A').toUpperCase() === 'B' ? 'B' : 'A';
-const LP_SEGNAPOSTO = (t) => `<span class="lp-segnaposto">[Segnaposto: ${t}]</span>`;
 const LP_ICONE = {
   report: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>',
   consulente: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
   libero: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+  mercato: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V8M17 16v-7"/></svg>',
   tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
 };
 // Report dimostrativo: disegno originale, senza dati reali né contenuti di terzi.
@@ -501,7 +502,7 @@ function lpPaginaReport(tipo, piccola) {
     corpo = `${testa('Report di valutazione')}
     <text x="16" y="80" font-family="Raleway,sans-serif" font-size="9" fill="#5d6670">Immobile</text>${riga(16, 86, 150)}${riga(16, 100, 110)}
     <text x="16" y="130" font-family="Raleway,sans-serif" font-size="9" fill="#5d6670">Contenuti</text>
-    ${['Il tuo immobile', 'Il mercato della zona', 'Immobili in vendita', 'Quotazioni OMI', 'Domanda degli acquirenti', 'Valore e prossimi passi'].map((t, i) => `<circle cx="20" cy="${147 + i * 18}" r="3" fill="#02bdde"/><text x="30" y="${150 + i * 18}" font-family="Raleway,sans-serif" font-size="9" fill="#141414">${t}</text>`).join('')}`;
+    ${['Valore di mercato', 'Analisi del mercato', 'Analisi comparativa', 'Domanda immobiliare', 'Potenziale dell’immobile'].map((t, i) => `<circle cx="20" cy="${147 + i * 18}" r="3" fill="#02bdde"/><text x="30" y="${150 + i * 18}" font-family="Raleway,sans-serif" font-size="9" fill="#141414">${t}</text>`).join('')}`;
   } else if (tipo === 'mercato') {
     corpo = `${testa('Il mercato della zona')}
     <text x="16" y="80" font-family="Raleway,sans-serif" font-size="9" fill="#5d6670">Immobili simili in vendita</text>
@@ -533,127 +534,147 @@ function piedeLanding() {
 }
 const LP_FOTO_TEAM = { 'Pietro Torcia': 'landing/pietro-320.webp', 'Vittorio Maviglia': 'landing/vittorio-320.webp', 'Daniele Orsini': 'landing/daniele-320.webp' };
 const LP_FATTORI = [
-  ['Posizione e micro-zona', 'Non conta solo il quartiere: contano la via, i servizi, i trasporti e il contesto immediato.'],
-  ['Superficie e distribuzione', 'I metri quadri, ma anche come sono organizzati gli spazi e quanto sono sfruttabili.'],
-  ['Piano, esposizione e luminosità', 'Incidono sulla qualità della vita in casa e su come gli acquirenti percepiscono l’immobile.'],
-  ['Stato e impianti', 'Condizioni generali, eventuali ristrutturazioni, impianti e serramenti.'],
-  ['Efficienza energetica', 'La classe energetica e i costi di gestione che un acquirente dovrà sostenere.'],
-  ['Dotazioni', 'Ascensore, balconi, terrazzo, cantina, box o posto auto.'],
-  ['Condominio e spese', 'Stato dell’edificio, spese ordinarie ed eventuali lavori già deliberati.'],
-  ['Documenti', 'Nella valutazione facciamo un’analisi documentale preliminare dei documenti disponibili. La verifica tecnica della conformità urbanistica e catastale è un’attività diversa, che spetta a un tecnico abilitato.'],
-  ['Il mercato del momento', 'Quanti immobili simili sono in vendita, a quali condizioni, e cosa cercano oggi gli acquirenti.'],
+  ['Posizione e contesto', 'servizi, collegamenti, qualità del contesto urbano e caratteristiche della microzona.'],
+  ['Superficie e distribuzione', 'dimensioni, organizzazione e funzionalità degli ambienti.'],
+  ['Piano ed esposizione', 'luminosità, affacci, vista e presenza dell’ascensore.'],
+  ['Condizioni dell’immobile', 'stato conservativo, finiture e impianti.'],
+  ['Efficienza energetica', 'prestazioni energetiche e costi di gestione.'],
+  ['Pertinenze e dotazioni', 'balconi, terrazzi, cantine, box e posti auto.'],
+  ['Contesto condominiale', 'condizioni dell’edificio, spese e interventi programmati.'],
+  ['Situazione documentale', 'aspetti che possono incidere sulle condizioni e sulle tempistiche di un’eventuale compravendita.'],
+  ['Dinamiche di mercato', 'disponibilità di immobili concorrenti e domanda degli acquirenti.'],
 ];
 const LP_FAQ = [
-  ['Il report è davvero gratuito?', 'Sì. La valutazione e il report sono gratuiti, anche se poi decidi di non vendere o di non affidarci l’incarico.'],
-  ['Devo aver già deciso di vendere?', 'No. Molti proprietari vogliono semplicemente conoscere il valore della propria casa: è già un buon motivo per richiedere il report.'],
-  ['Chi mi contatterà?', `Un consulente Evol Group, al numero che indichi, per conoscere l’immobile e organizzare la valutazione. ${LP_SEGNAPOSTO('tempi di ricontatto da confermare')}`],
-  ['Serve un sopralluogo?', LP_SEGNAPOSTO('risposta da confermare dal titolare')],
-  ['In quanto tempo ricevo il report?', LP_SEGNAPOSTO('tempi di consegna da confermare dal titolare')],
-  ['Quali documenti devo preparare?', 'Nessuno per inviare la richiesta. Se li hai, il consulente ti indicherà quali documenti possono essere utili per l’analisi preliminare.'],
-  ['È una perizia?', 'No. È una valutazione di mercato preparata da un consulente immobiliare. Quando serve una perizia giurata, o una verifica tecnica di conformità, occorre un tecnico abilitato.'],
-  ['In quali zone operate?', 'A Milano e nella Città Metropolitana. La possibilità di effettuare la valutazione viene verificata in base alla zona dell’immobile.'],
-  ['Come usate i miei dati?', 'Solo per gestire la tua richiesta di valutazione, come descritto nell’informativa privacy. Non li usiamo per newsletter o pubblicità.'],
+  ['La valutazione e il report sono gratuiti?', 'Sì. Il servizio è gratuito e non comporta alcun obbligo di vendita o conferimento dell’incarico.'],
+  ['Posso richiedere una valutazione anche se non voglio vendere?', 'Certamente. Conoscere il valore della propria proprietà è utile anche per orientare decisioni future o comprendere il valore del proprio patrimonio.'],
+  ['Cosa succede dopo aver inviato la richiesta?', 'Un consulente Evol Group ti contatterà telefonicamente per approfondire le tue esigenze e organizzare la valutazione.'],
+  ['È necessario visitare l’immobile?', 'La conoscenza diretta dell’immobile permette di elaborare una valutazione più approfondita, considerando caratteristiche che non sempre emergono dai soli dati disponibili online.'],
+  ['Quando riceverò il report?', 'Le tempistiche di elaborazione e presentazione del report verranno concordate con il consulente.'],
+  ['Quali documenti devo preparare?', 'Non è necessario fornire documenti per inviare la richiesta. Il consulente ti indicherà successivamente quali informazioni e documenti possono essere utili alla valutazione.'],
+  ['La valutazione equivale a una perizia tecnica?', 'No. Si tratta di una valutazione professionale di mercato che non sostituisce una perizia tecnica o giurata, quando richiesta.'],
+  ['In quali zone operate?', 'Operiamo a Milano e nella Città Metropolitana.'],
 ];
+const LP_CTA = 'Richiedi la tua valutazione gratuita';
 function paginaValutazioneMilano() {
   const F = SITO.fiducia || {};
   const telPrincipale = (SITO.telefoni || [])[0] || SITO.cellulare;
   const stelle = F.googleVoto ? `<a class="lp-google" href="${F.googleUrl}" target="_blank" rel="noopener"><span class="stelle" aria-hidden="true">★★★★★</span> <strong>${F.googleVoto}</strong> su Google · ${F.googleRecensioni} recensioni</a>` : '';
   const punti = `<ul class="lp-punti">
-      <li>${LP_ICONE.report}<span><strong>Report personalizzato</strong> e gratuito</span></li>
-      <li>${LP_ICONE.consulente}<span>Preparato e spiegato da <strong>un consulente</strong>, non da un calcolo automatico</span></li>
-      <li>${LP_ICONE.libero}<span><strong>Nessun obbligo</strong> di affidarci la vendita</span></li>
+      <li>${LP_ICONE.mercato}<span>Analisi approfondita del mercato immobiliare.</span></li>
+      <li>${LP_ICONE.report}<span>Report di valutazione personalizzato.</span></li>
+      <li>${LP_ICONE.libero}<span>Consulenza gratuita e senza obbligo di vendita.</span></li>
     </ul>`;
+  const testiApertura = `<p class="occhiello">Valutazione immobiliare a Milano · Gratuita</p>
+    <h1>Quanto vale oggi la tua casa a Milano?</h1>`;
+  const sottotitolo = `<p class="lp-sottotitolo">Scopri il valore della tua proprietà attraverso una valutazione professionale, basata sull’analisi del mercato immobiliare, sulle caratteristiche del tuo immobile e sulla nostra esperienza.</p>
+    <p class="lp-sottotitolo">Riceverai un report personalizzato, elaborato e illustrato da un consulente Evol Group.</p>`;
   const apertura = LP_VARIANTE === 'B'
     ? `<section class="lp-hero lp-hero-b"><div class="wrap lp-hero-griglia">
   <div class="lp-hero-testo">
-    <p class="occhiello">Valutazione immobiliare a Milano · Gratuita</p>
-    <h1>Scopri cosa racconta il mercato sulla tua casa</h1>
+    ${testiApertura}
     <div class="lp-hero-report" aria-hidden="false">${lpPaginaReport('copertina', true)}${lpPaginaReport('valore', true)}</div>
-    <p class="lp-sottotitolo">Ricevi gratuitamente un <strong>report di valutazione personalizzato</strong>, preparato da un consulente Evol Group e spiegato di persona. Anche se non hai ancora deciso se vendere.</p>
+    ${sottotitolo}
     ${punti}
-    <a class="btn lp-btn-hero" href="#richiesta">Richiedi il tuo report</a>
+    <a class="btn lp-btn-hero" href="#richiesta">${LP_CTA}</a>
     ${stelle}
   </div>
   ${moduloValutazione({ variante: 'landing', id: 'richiesta' })}
 </div></section>`
     : `<section class="lp-hero"><div class="wrap lp-hero-griglia">
   <div class="lp-hero-testo">
-    <p class="occhiello">Valutazione immobiliare a Milano · Gratuita</p>
-    <h1>Scopri cosa racconta il mercato sulla tua casa</h1>
-    <p class="lp-sottotitolo">Ricevi gratuitamente un <strong>report di valutazione personalizzato</strong>, preparato da un consulente Evol Group e spiegato di persona. Anche se non hai ancora deciso se vendere.</p>
+    ${testiApertura}
+    ${sottotitolo}
     ${punti}
     ${stelle}
   </div>
   ${moduloValutazione({ variante: 'landing', id: 'richiesta' })}
 </div></section>`;
-  const contenuti = ['Il valore di mercato stimato del tuo immobile, con le motivazioni', 'Il confronto con gli immobili simili oggi in vendita nella zona', 'Le informazioni disponibili sulle compravendite avvenute', 'Le quotazioni OMI della zona, come uno dei riferimenti', 'Cosa cercano oggi gli acquirenti e con quali budget', 'I punti di forza dell’immobile e gli aspetti da curare', 'Le prime indicazioni emerse dall’analisi documentale preliminare'];
+  const contenuti = [
+    ['Valore di mercato', 'una stima professionale e motivata della tua proprietà.'],
+    ['Analisi del mercato', 'andamento del settore immobiliare nella zona di riferimento.'],
+    ['Analisi comparativa', 'confronto con immobili simili in vendita e informazioni disponibili sulle compravendite concluse.'],
+    ['Domanda immobiliare', 'caratteristiche ricercate dagli acquirenti e relativi budget.'],
+    ['Potenziale dell’immobile', 'elementi distintivi e fattori che possono influenzarne il valore e la commerciabilità.'],
+  ];
   const motivi = [
-    ['Stai pensando di vendere, ora o in futuro', 'Parti da un valore realistico e capisci con quali tempi e in quali condizioni potresti vendere.'],
-    ['Vuoi cambiare casa', 'Ragioni su vendita e acquisto insieme: tempistiche, caparre e aspetti legati al mutuo.'],
-    ['Stai gestendo un’eredità o una divisione', 'Hai un riferimento di mercato per orientare le decisioni. La valutazione non sostituisce una perizia giurata, quando questa è richiesta.'],
-    ['Vuoi conoscere il valore del tuo patrimonio', 'Sai quanto vale oggi la tua casa e quali fattori ne influenzano il prezzo.'],
+    ['Stai pensando di vendere?', 'Comprendi il posizionamento della tua proprietà sul mercato prima di definire una strategia di vendita.'],
+    ['Desideri cambiare casa?', 'Valuta le risorse a tua disposizione e pianifica le diverse fasi di vendita e acquisto.'],
+    ['Hai ricevuto un immobile in eredità?', 'Ottieni un riferimento di mercato utile per orientare le tue decisioni patrimoniali.'],
+    ['Vuoi semplicemente conoscere il valore della tua proprietà?', 'Comprendi quanto vale oggi il tuo immobile, senza dover necessariamente intraprendere un progetto di vendita.'],
   ];
   const fasi = [
-    ['Ascolto e consulenza', 'Partiamo dalle tue esigenze e dai tuoi progetti. Valutiamo con te le possibili operazioni e, se servono, pianifichiamo le fasi di vendita e acquisto: tempistiche, caparre e aspetti legati al mutuo.'],
-    ['Analisi', 'Facciamo un’analisi documentale preliminare, nei limiti delle competenze del consulente. Esaminiamo le quotazioni OMI, gli immobili oggi in vendita, le informazioni disponibili sulle compravendite e la domanda: caratteristiche ricercate e budget degli acquirenti.'],
-    ['Confronto ed elaborazione', 'Confrontiamo i dati con la nostra esperienza diretta e con le compravendite che abbiamo gestito, e prepariamo il tuo report personalizzato.'],
-    ['Presentazione', 'Ti presentiamo il report e ti spieghiamo i risultati, rispondendo alle tue domande.'],
+    ['Ascolto e conoscenza dell’immobile', ['Incontriamo il proprietario, approfondiamo le sue esigenze e analizziamo direttamente le caratteristiche della proprietà.']],
+    ['Analisi del mercato e della documentazione', ['Studiamo le dinamiche del mercato locale, gli immobili concorrenti, le informazioni disponibili sulle compravendite concluse e la domanda immobiliare.', 'Esaminiamo inoltre la documentazione disponibile, individuando eventuali aspetti da approfondire con i professionisti competenti.']],
+    ['Elaborazione della valutazione', ['Interpretiamo i dati raccolti attraverso la nostra esperienza professionale, elaborando un report specifico per la tua proprietà.']],
+    ['Presentazione e consulenza', ['Ti illustriamo i risultati della valutazione, spiegandoti le motivazioni che determinano il valore stimato e approfondendo le eventuali opportunità legate ai tuoi progetti immobiliari.']],
   ];
   return `${apertura}
 <section class="wrap lp-sezione lp-report" aria-labelledby="lp-report-t">
   <div class="lp-report-testo">
     <p class="occhiello">Cosa ricevi</p>
-    <h2 id="lp-report-t">Il tuo report di valutazione personalizzato</h2>
-    <p>Non un numero generato da un algoritmo, ma un documento preparato sul tuo immobile, che ti consegniamo e spieghiamo di persona. È gratuito, anche se poi decidi di non vendere o di non affidarci l’incarico.</p>
-    <ul class="lp-elenco">${contenuti.map((c) => `<li>${c}</li>`).join('')}</ul>
-    <a class="btn" href="#richiesta">Richiedi il report gratuito</a>
+    <h2 id="lp-report-t">Molto più di una valutazione immobiliare</h2>
+    <p>Il valore di una casa non si esprime soltanto attraverso un numero.</p>
+    <p>Per questo elaboriamo un report personalizzato che ti permette di comprendere il mercato in cui si inserisce la tua proprietà, le caratteristiche che la distinguono e il suo potenziale commerciale.</p>
+    <h3>Cosa comprende il tuo report</h3>
+    <ul class="lp-elenco">${contenuti.map(([t, d]) => `<li><strong>${t}:</strong> ${d}</li>`).join('')}</ul>
+    <p>Il report ti verrà consegnato e illustrato personalmente da un nostro consulente.</p>
+    <a class="btn" href="#richiesta">${LP_CTA}</a>
   </div>
   <figure class="lp-galleria"><div class="lp-fogli" tabindex="0" aria-label="Pagine di esempio del report, scorrevoli">${lpPaginaReport('copertina')}${lpPaginaReport('mercato')}${lpPaginaReport('valore')}</div>
     <figcaption>Esempio dimostrativo. I contenuti del tuo report dipendono dal tuo immobile.</figcaption></figure>
 </section>
 <section class="fascia" aria-labelledby="lp-motivi"><div class="wrap">
   <h2 id="lp-motivi">Conoscere il valore significa conoscere le tue possibilità</h2>
+  <p class="lp-intro">Non è necessario avere già deciso di vendere per richiedere una valutazione immobiliare.</p>
+  <p class="lp-intro">Conoscere il valore della propria casa permette di affrontare con maggiore consapevolezza le decisioni che riguardano il proprio patrimonio.</p>
   <div class="lp-motivi">${motivi.map(([t, d]) => `<div class="lp-motivo"><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
 </div></section>
 <section class="wrap lp-sezione lp-stretta" aria-labelledby="lp-fattori">
   <h2 id="lp-fattori">Perché due case nella stessa via possono avere valori diversi?</h2>
-  <p class="lp-intro">Il valore dipende da molti fattori, che una media di zona non può cogliere. Sono quelli che analizziamo per la tua casa.</p>
-  ${LP_FATTORI.map(([t, d]) => `<details class="lp-faq lp-fattore"><summary>${t}</summary><p>${d}</p></details>`).join('')}
+  <p class="lp-intro">Il prezzo al metro quadrato rappresenta soltanto uno dei riferimenti di una valutazione immobiliare.</p>
+  <p class="lp-intro">Ogni proprietà presenta caratteristiche specifiche che possono influenzarne il valore e l’interesse da parte degli acquirenti.</p>
+  ${LP_FATTORI.map(([t, d]) => `<details class="lp-faq lp-fattore"><summary>${t}</summary><p>${d.charAt(0).toUpperCase() + d.slice(1)}</p></details>`).join('')}
 </section>
 <section class="fascia" aria-labelledby="lp-metodo"><div class="wrap">
-  <h2 id="lp-metodo">Come arriviamo a determinare il valore della tua casa</h2>
-  <ol class="lp-passi">${fasi.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
-  <p class="lp-centro"><a class="btn" href="#richiesta">Richiedi il report gratuito</a></p>
+  <h2 id="lp-metodo">Ogni immobile è unico. Ogni progetto merita attenzione.</h2>
+  <p class="lp-intro">Il nostro lavoro inizia dall’ascolto. Prima di determinare il valore della tua proprietà, vogliamo comprendere le tue esigenze e offrirti gli strumenti necessari per prendere decisioni consapevoli.</p>
+  <ol class="lp-passi">${fasi.map(([t, ps]) => `<li><h3>${t}</h3>${ps.map((p) => `<p>${p}</p>`).join('')}</li>`).join('')}</ol>
+  <p class="lp-centro"><a class="btn" href="#richiesta">${LP_CTA}</a></p>
 </div></section>
 <section class="wrap lp-sezione lp-stretta" aria-labelledby="lp-mq">
-  <h2 id="lp-mq">Perché un prezzo al metro quadro non basta</h2>
+  <h2 id="lp-mq">I dati sono il punto di partenza. L’esperienza fa la differenza.</h2>
+  <p>Le quotazioni immobiliari e gli strumenti di valutazione online possono fornire una prima indicazione del valore di una proprietà.</p>
+  <p>Una valutazione professionale permette di approfondire questi dati, considerando le caratteristiche specifiche dell’immobile, il contesto in cui si trova e le dinamiche della domanda.</p>
+  <p>Il nostro metodo integra l’analisi del mercato con la conoscenza diretta della proprietà e l’esperienza maturata nelle compravendite immobiliari.</p>
+  <p><strong>Non soltanto una stima, ma una consulenza costruita intorno alle tue esigenze.</strong></p>
   <div class="lp-confronto">
-    <div><h3>Una media al metro quadro</h3><p>È un utile punto di partenza: descrive l’andamento di una zona e aiuta a orientarsi. Le stime automatiche online si basano soprattutto su dati generali e su quanto inserisce chi le usa.</p></div>
-    <div class="lp-confronto-evol"><h3>La valutazione Evol Group</h3><p>Parte anche dalle medie e dalle quotazioni OMI, ma le confronta con le caratteristiche reali della tua casa, con gli immobili oggi in vendita, con la domanda degli acquirenti e con la nostra esperienza diretta. E te la spieghiamo di persona.</p></div>
+    <div><h3>Quotazioni e strumenti online</h3><p>Possono fornire una prima indicazione del valore di una proprietà.</p></div>
+    <div class="lp-confronto-evol"><h3>Valutazione professionale Evol Group</h3><p>Integra l’analisi del mercato con la conoscenza diretta della proprietà e l’esperienza maturata nelle compravendite immobiliari.</p></div>
   </div>
 </section>
-<section class="fiducia" aria-labelledby="lp-recensioni"><div class="wrap">
-  <h2 id="lp-recensioni" class="lp-fiducia-titolo">Cosa dicono di noi su Google</h2>
+<section class="fiducia lp-fiducia" aria-labelledby="lp-recensioni"><div class="wrap">
+  <h2 id="lp-recensioni" class="lp-fiducia-titolo">La fiducia si costruisce attraverso i risultati</h2>
+  <p class="lp-fiducia-intro">Scopri le esperienze di chi ha scelto di affidarsi alla consulenza di Evol Group.</p>
   <div class="fiducia-griglia">
     ${F.googleVoto ? `<a class="fiducia-voce" href="${F.googleUrl}" target="_blank" rel="noopener"><strong>${F.googleVoto} <span class="stelle" aria-hidden="true">★★★★★</span></strong><span>${F.googleRecensioni} recensioni su Google</span><em>Leggi le recensioni →</em></a>` : ''}
-    <div class="fiducia-voce"><strong>${LP_SEGNAPOSTO('dato')}</strong><span>immobili venduti o affittati – dato e fonte da confermare</span></div>
     ${F.fimaa ? `<div class="fiducia-voce"><strong>FIMAA</strong><span>agenzia associata alla Federazione Italiana Mediatori Agenti d’Affari</span></div>` : ''}
   </div>
-  <div class="lp-recensioni">${[1, 2, 3].map((n) => `<blockquote class="lp-recensione"><p class="stelle" aria-hidden="true">★★★★★</p><p>${LP_SEGNAPOSTO(`recensione Google reale n. ${n}: testo integrale`)}</p><footer>${LP_SEGNAPOSTO('nome come appare su Google e data')}</footer></blockquote>`).join('')}</div>
 </div></section>
 <section class="wrap lp-sezione lp-team" aria-labelledby="lp-chi"><div>
-  <h2 id="lp-chi">Conosci i professionisti che valuteranno la tua casa</h2>
-  <p>Evol Group nasce da tre consulenti immobiliari con esperienza pluriennale, che hanno scelto di lavorare su professionalità, rispetto, sincerità e fiducia. Ti riceviamo nel nostro ufficio in ${esc(SITO.indirizzo)}.</p>
-  <div class="lp-sede">${LP_SEGNAPOSTO('foto dell’ufficio')}</div></div>
-  <div class="team">${SITO.team.map((t) => `<figure><img src="${up(LP_FOTO_TEAM[t.nome] || t.foto)}" alt="${esc(t.nome)}" width="320" height="320" loading="lazy" decoding="async"><figcaption>${esc(t.nome)}<span>${LP_SEGNAPOSTO('ruolo')}</span></figcaption></figure>`).join('')}</div>
+  <h2 id="lp-chi">Professionisti al servizio del tuo patrimonio immobiliare</h2>
+  <p>Evol Group è uno studio di consulenza immobiliare che opera a Milano, accompagnando i propri clienti nelle decisioni che riguardano la vendita, l’acquisto e la valorizzazione delle loro proprietà.</p>
+  <p>Crediamo in un approccio fondato sulla competenza, sulla trasparenza e sulla conoscenza del mercato.</p>
+  <p>Puoi incontrare i nostri consulenti presso la sede di Viale Regina Giovanna 7, Milano.</p></div>
+  <div class="team">${SITO.team.map((t) => `<figure><img src="${up(LP_FOTO_TEAM[t.nome] || t.foto)}" alt="${esc(t.nome)}" width="320" height="320" loading="lazy" decoding="async"><figcaption>${esc(t.nome)}</figcaption></figure>`).join('')}</div>
 </section>
 <section class="fascia" aria-labelledby="lp-faq"><div class="wrap lp-stretta"><h2 id="lp-faq">Domande frequenti</h2>
   ${LP_FAQ.map(([d, r]) => `<details class="lp-faq"><summary>${d}</summary><p>${r}</p></details>`).join('')}
 </div></section>
-<section class="cta lp-cta"><div class="wrap lp-stretta"><h2>Scopri quanto vale la tua casa, con chi conosce il mercato di Milano</h2>
-  <p>Richiedi il tuo report di valutazione personalizzato: è gratuito e senza impegno.</p>
-  <p class="lp-cta-azioni"><a class="btn" href="#richiesta">Richiedi il report gratuito</a> <a class="btn btn-chiaro" href="tel:${tel(telPrincipale)}">Chiama ${esc(telPrincipale)}</a></p></div></section>
-<div class="lp-barra" hidden><a class="btn" href="#richiesta">Richiedi il report</a><a class="lp-barra-tel" href="tel:${tel(telPrincipale)}">${LP_ICONE.tel}<span>Chiama</span></a></div>
+<section class="cta lp-cta"><div class="wrap lp-stretta"><h2>Le decisioni migliori partono dalla conoscenza</h2>
+  <p>Scopri il valore della tua proprietà attraverso la consulenza di un professionista che conosce il mercato immobiliare milanese.</p>
+  <p class="lp-cta-azioni"><a class="btn" href="#richiesta">${LP_CTA}</a> <a class="btn btn-chiaro" href="tel:${tel(telPrincipale)}">Chiama ${esc(telPrincipale)}</a></p>
+  <p class="lp-cta-nota">Nessun obbligo di vendita o conferimento dell’incarico.</p></div></section>
+<div class="lp-barra" hidden><a class="btn" href="#richiesta">Richiedi la valutazione</a><a class="lp-barra-tel" href="tel:${tel(telPrincipale)}">${LP_ICONE.tel}<span>Chiama</span></a></div>
 <script>/* solo landing: i link al modulo lo portano in vista e mettono il cursore nel primo campo; barra fissa su smartphone */
 (function () {
   var m = document.getElementById('richiesta'); if (!m) return;
