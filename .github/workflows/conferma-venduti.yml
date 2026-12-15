@@ -1,0 +1,63 @@
+name: Conferma venduti da email
+
+# Quando il titolare risponde all'email di avviso "annunci usciti da Getrix"
+# (la risposta diventa un commento sulla issue), aggiorna data/venduti.json,
+# risponde con l'esito, pubblica il sito e chiude l'avviso se è tutto sistemato.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: sito
+  cancel-in-progress: false
+
+jobs:
+  conferma:
+    if: >-
+      !github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'annunci') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      github.event.comment.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Leggi la risposta e aggiorna l'archivio
+        id: conferma
+        env:
+          COMMENTO: ${{ github.event.comment.body }}
+          AVVISO: ${{ github.event.issue.body }}
+        run: node scripts/conferma-venduti.mjs
+
+      - name: Salva
+        if: steps.conferma.outputs.cambiato == 'si'
+        run: |
+          git config user.name "conferma-venduti"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/venduti.json
+          git commit -m "Venduti confermati da email (avviso #${{ github.event.issue.number }})"
+          git pull --rebase
+          git push
+
+      - name: Pubblica il sito
+        if: steps.conferma.outputs.cambiato == 'si'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run sito.yml --ref main
+
+      - name: Rispondi e chiudi l'avviso
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} --repo ${{ github.repository }} --body-file esito.md
+          if [ "${{ steps.conferma.outputs.cambiato }}" = "si" ] && [ "${{ steps.conferma.outputs.aperti }}" = "0" ]; then
+            gh issue close ${{ github.event.issue.number }} --repo ${{ github.repository }}
+          fi

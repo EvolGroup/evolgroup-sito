@@ -108,7 +108,7 @@ async function mandaAvviso(a, sito) {
   a = { ...a, usciti: a.usciti.filter((v) => v.stato === 'da confermare') };
   const righe = [];
   if (a.usciti.length) {
-    righe.push('ANNUNCI USCITI DA GETRIX (da confermare):', ...a.usciti.map((v) => `• ${descr(v)} → proposta: ${v.proposta}`), '', `Apri il pannello e scegli per ciascuno Venduto, Affittato o Nascondi: ${PANNELLO}`, 'Finché non scegli, l’annuncio non compare tra i venduti.', '');
+    righe.push('ANNUNCI USCITI DA GETRIX (da confermare):', ...a.usciti.map((v) => `• ${descr(v)} → proposta: ${v.proposta}`), '', 'COME CONFERMARE: rispondi a questa email scrivendo solo «venduto», «affittato» o «nascondi» (vale per tutti gli annunci elencati).', 'Per scelte diverse scrivi una riga per immobile, ad esempio «' + (a.usciti[0].rif || 'RIF') + ' venduto». Il sito si aggiorna da solo in pochi minuti e ricevi la conferma.', 'Finché non rispondi, l’annuncio non compare tra i venduti.', '', `In alternativa: pannello Pages CMS (prima accedi con «Sign in with GitHub»): ${PANNELLO}`, '');
   }
   if (a.reinseriti.length) righe.push('RICONOSCIUTI COME REINSERITI (nascosti in automatico, nessuna azione):', ...a.reinseriti.map(({ v, nuovo }) => `• ${descr(v)} → ora online come rif. ${nuovo.rif || nuovo.id}`), '');
   if (a.tornati.length) righe.push('TORNATI ONLINE CON LO STESSO CODICE (tolti da “da confermare”, nessuna azione):', ...a.tornati.map((v) => `• ${descr(v)}`), '');
@@ -120,7 +120,7 @@ async function mandaAvviso(a, sito) {
   try {
     const r = await fetch(`https://api.github.com/repos/${repo}/issues`, { method: 'POST',
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: `${oggetto} (${new Date().toLocaleDateString('it-IT', { timeZone: 'Europe/Rome' })})`, body: righe.join('\n') + '\n\nQuando hai sistemato, puoi chiudere questo avviso (Close issue).', labels: ['annunci'] }) });
+      body: JSON.stringify({ title: `${oggetto} (${new Date().toLocaleDateString('it-IT', { timeZone: 'Europe/Rome' })})`, body: righe.join('\n') + '\n\nL’avviso si chiude da solo quando tutti gli annunci sono confermati.', labels: ['annunci'] }) });
     console.log('Avviso:', r.status, r.ok ? 'creato' : await r.text());
   } catch (e) { console.warn('Avviso non inviato:', e.message); }
 }
