@@ -72,7 +72,8 @@ function main() {
   const esito = [];
   if (fatti.length) esito.push('Fatto, il sito si aggiorna in pochi minuti:', ...fatti);
   if (gia.length) esito.push('', 'Nessuna modifica per: ' + gia.join(', '));
-  if (!fatti.length && !gia.length) esito.push(testo ? `Non ho capito la risposta «${testo.slice(0, 120)}».` : 'Risposta vuota.');
+  const ignoti = Object.keys(scelte).filter((k) => !dati.immobili.some((v) => (v.rif || '').toLowerCase() === k));
+  if (!fatti.length && !gia.length) esito.push(ignoti.length ? `Nessun annuncio da confermare con riferimento ${ignoti.map((k) => k.toUpperCase()).join(', ')}: controlla il riferimento nell’email.` : testo ? `Non ho capito la risposta «${testo.slice(0, 120)}».` : 'Risposta vuota.');
   if (aperti.length) esito.push('', 'Ancora da confermare: ' + aperti.map((v) => v.rif).join(', '),
     'Rispondi a questa email con «venduto», «affittato» o «nascondi» (vale per tutti), oppure una riga per immobile, ad esempio «' + aperti[0].rif + ' venduto».');
   else if (fatti.length) esito.push('', 'Tutti gli annunci di questo avviso sono sistemati: chiudo l’avviso.');
