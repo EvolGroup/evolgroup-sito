@@ -2,7 +2,7 @@
  "immobili": [
   {
    "id": "193795925",
-   "stato": "da confermare",
+   "stato": "venduto",
    "proposta": "venduto",
    "rif": "IN24",
    "slug": "4-locali-con-box-doppio",
@@ -40,12 +40,12 @@
   },
   {
    "id": "193658571",
-   "stato": "da confermare",
+   "stato": "venduto",
    "proposta": "venduto",
    "rif": "GUANELLA4",
    "slug": "appartamento-via-don-luigi-guanella-milano",
    "tipologia": "Appartamento",
-   "locali": "7",
+   "locali": "4",
    "bagni": "2",
    "mq": 130,
    "indirizzo": "Via Don Luigi Guanella 4",
