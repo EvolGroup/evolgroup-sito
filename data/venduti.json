@@ -1,6 +1,38 @@
 {
  "immobili": [
   {
+   "id": "193848899",
+   "stato": "da confermare",
+   "proposta": "venduto",
+   "rif": "TA10.1",
+   "slug": "ampio-bilocale-m-m-comasina",
+   "tipologia": "Appartamento",
+   "locali": "2",
+   "bagni": "1",
+   "mq": 70,
+   "indirizzo": "Via Teano 10/1",
+   "comune": "Milano",
+   "data": "2026-12-17",
+   "foto": "/media/venduti/193848899.jpg",
+   "galleria": [
+    "/media/venduti/193848899/1.jpg",
+    "/media/venduti/193848899/2.jpg",
+    "/media/venduti/193848899/3.jpg",
+    "/media/venduti/193848899/4.jpg",
+    "/media/venduti/193848899/5.jpg",
+    "/media/venduti/193848899/6.jpg",
+    "/media/venduti/193848899/7.jpg",
+    "/media/venduti/193848899/8.jpg",
+    "/media/venduti/193848899/9.jpg",
+    "/media/venduti/193848899/10.jpg",
+    "/media/venduti/193848899/11.jpg",
+    "/media/venduti/193848899/12.jpg",
+    "/media/venduti/193848899/13.jpg",
+    "/media/venduti/193848899/14.jpg",
+    "/media/venduti/193848899/15.jpg"
+   ]
+  },
+  {
    "id": "193795925",
    "stato": "venduto",
    "proposta": "venduto",
