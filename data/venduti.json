@@ -1,6 +1,40 @@
 {
  "immobili": [
   {
+   "id": "193874278",
+   "stato": "da confermare",
+   "proposta": "venduto",
+   "rif": "AD2",
+   "slug": "trilocale-via-andrea-doria-nova-milanese",
+   "tipologia": "Appartamento",
+   "locali": "3",
+   "bagni": "1",
+   "mq": 75,
+   "indirizzo": "Via Andrea Doria 2",
+   "comune": "Nova Milanese",
+   "data": "2026-12-20",
+   "foto": "/media/venduti/193874278.jpg",
+   "galleria": [
+    "/media/venduti/193874278/1.jpg",
+    "/media/venduti/193874278/2.jpg",
+    "/media/venduti/193874278/3.jpg",
+    "/media/venduti/193874278/4.jpg",
+    "/media/venduti/193874278/5.jpg",
+    "/media/venduti/193874278/6.jpg",
+    "/media/venduti/193874278/7.jpg",
+    "/media/venduti/193874278/8.jpg",
+    "/media/venduti/193874278/9.jpg",
+    "/media/venduti/193874278/10.jpg",
+    "/media/venduti/193874278/11.jpg",
+    "/media/venduti/193874278/12.jpg",
+    "/media/venduti/193874278/13.jpg",
+    "/media/venduti/193874278/14.jpg",
+    "/media/venduti/193874278/15.jpg",
+    "/media/venduti/193874278/16.jpg",
+    "/media/venduti/193874278/17.jpg"
+   ]
+  },
+  {
    "id": "193848899",
    "stato": "venduto",
    "proposta": "venduto",
