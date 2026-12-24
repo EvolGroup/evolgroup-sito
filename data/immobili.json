@@ -1,5 +1,5 @@
 {
- "_fonte": "Flusso Getrix, aggiornato il 2026-12-23T08:36:15.461Z",
+ "_fonte": "Flusso Getrix, aggiornato il 2026-12-24T02:20:44.425Z",
  "immobili": [
   {
    "id": "193848917",
@@ -587,7 +587,7 @@
    "locali": "2",
    "spese": "190.0000",
    "tour": "https://tour360.getrix.it/vrtours/2560697/",
-   "mod": "2026-12-17",
+   "mod": "2026-12-23",
    "det": {
     "StatoImmobile": "1",
     "NrLivelli": "1",
@@ -620,6 +620,7 @@
     "ad": "133827208",
     "plan": "136871389",
     "titoli": [
+     "Facciata",
      "Salone",
      "Salone",
      "Camera da letto",
@@ -633,7 +634,6 @@
      "Disimpegno",
      "Bagno",
      "Bagno",
-     "Facciata",
      "Zona"
     ]
    },
@@ -1556,85 +1556,6 @@
     ]
    },
    "slug": "trilocale-affitto-via-gran-san-bernardo-milano"
-  },
-  {
-   "id": "193896015",
-   "rif": "CS20",
-   "titolo": "Bilocale ultimo piano",
-   "testo": "In Via Seveso, a Cusano Milanino, proponiamo in vendita un appartamento posto al terzo piano di un contesto condominiale degli anni '60, privo di ascensore. L'immobile si presenta in ottime condizioni interne ed è la soluzione ideale per chi desidera una casa pronta da abitare, senza la necessità di affrontare importanti interventi di ristrutturazione. Gli ambienti sono ben distribuiti e organizzati: l'ingresso conduce alla zona giorno, composta da un soggiorno e da una cucina separata con accesso al balcone. La zona notte ospita una camera da letto, mentre il bagno, il disimpegno e un comodo ripostiglio completano la disposizione degli spazi. Completa la proprietà una cantina situata al primo piano seminterrato. La posizione permette di raggiungere comodamente i principali servizi di quartiere e le attività commerciali. Buoni anche i collegamenti con Milano e i comuni limitrofi: la stazione ferroviaria Cormano-Cusano Milanino, servita dalle linee suburbane, dista poco più di un chilometro. Una soluzione interessante per chi cerca un appartamento in ottimo stato, con spazi funzionali e servizi facilmente raggiungibili.",
-   "contratto": "V",
-   "categoria": "1",
-   "tipologia": "Appartamento",
-   "comune": "Cusano Milanino",
-   "strada": "via",
-   "indirizzo": "Seveso",
-   "civico": "20",
-   "lat": 45.55590057,
-   "lng": 9.1729002,
-   "prezzo": 110000,
-   "mq": 67,
-   "locali": "2",
-   "spese": "158.0000",
-   "tour": "https://tour360.getrix.it/vrtours/2621387/",
-   "mod": "2026-12-21",
-   "det": {
-    "StatoImmobile": "1",
-    "NrLivelli": "1",
-    "Piano": "3",
-    "PianiEdificio": "3",
-    "NrCamereLetto": "1",
-    "NrAltreCamere": "1",
-    "NrBagni": "1",
-    "Cucina": "1",
-    "NrBalconi": "1",
-    "BoxAuto": "255",
-    "Cantina": "1",
-    "GiardinoPrivato": "2",
-    "Riscaldamento": "2",
-    "Arredamento": "255",
-    "CategoriaCatastale": "A/3",
-    "AnnoCostruzione": "1960",
-    "TipoCostruzione": "1",
-    "StatoManutenzione": "2",
-    "StatoCostruzione": "2",
-    "CancelloElettrico": "true",
-    "VideoCitofono": "true",
-    "FibraOttica": "true",
-    "PortaBlindata": "true",
-    "ImpiantoTV": "1",
-    "EsposizioneEsterna": "true",
-    "LeggeClasseEnergetica": "1",
-    "ClasseEnergetica": "G",
-    "IPE": "175.00"
-   },
-   "foto": {
-    "ad": "135835469",
-    "plan": "140370985",
-    "titoli": [
-     "Cucina",
-     "Disimpegno",
-     "Corridoio",
-     "Stanza non arredata",
-     "Cucina",
-     "Cucina",
-     "Cucina",
-     "Cucina",
-     "Cucina",
-     "Corridoio",
-     "Bagno",
-     "Bagno",
-     "Bagno",
-     "Camera da letto",
-     "Camera da letto",
-     "Camera da letto",
-     "Cucina",
-     "Balcone",
-     "Balcone",
-     "Vista",
-     "Facciata"
-    ]
-   },
-   "slug": "bilocale-via-seveso-cusano-milanino"
   }
  ]
 }
